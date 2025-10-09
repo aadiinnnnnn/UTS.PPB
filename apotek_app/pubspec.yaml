@@ -1,53 +1,28 @@
 name: apotek_app
 description: "Aplikasi UI Apotek menggunakan Flutter."
-# Mencegah publikasi tidak sengaja ke pub.dev.
 publish_to: "none"
 
-# Versi aplikasi, mengikuti standar Semantic Versioning.
 version: 1.0.0+1
 
 environment:
-  # Menentukan versi Dart SDK yang kompatibel (sudah mendukung null-safety).
-  # Ini adalah standar untuk proyek Flutter modern.
   sdk: ">=3.3.0 <4.0.0"
 
-# DEPENDENCIES: Ini adalah package eksternal yang dibutuhkan aplikasi Anda untuk berjalan.
 dependencies:
   flutter:
     sdk: flutter
 
-  # Package untuk ikon standar iOS.
   cupertino_icons: ^1.0.6
 
-  # Package untuk internasionalisasi, kita gunakan untuk format mata uang (Rupiah).
   intl: ^0.19.0
 
-# DEV_DEPENDENCIES: Package yang hanya dibutuhkan selama proses development dan testing.
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # Package untuk membantu menulis kode yang lebih bersih dan sesuai standar.
   flutter_lints: ^3.0.0
 
-# FLUTTER: Bagian ini berisi konfigurasi spesifik untuk framework Flutter.
 flutter:
-  # Baris ini mengaktifkan penggunaan ikon dan komponen dari Material Design.
   uses-material-design: true
 
-  # Untuk menambahkan aset gambar lokal (seperti logo) ke aplikasi Anda,
-  # hapus tanda komentar (#) di bawah ini dan sesuaikan path file-nya.
-  # assets:
-  #   - assets/images/logo.png
-  #   - assets/images/banner.jpg
-
-  # Untuk menambahkan font kustom, hapus tanda komentar di bagian ini.
-  # Pastikan file font ada di direktori yang sesuai (misal: assets/fonts/).
-  # fonts:
-  #   - family: Poppins
-  #     fonts:
-  #       - asset: assets/fonts/Poppins-Regular.ttf
-  #       - asset: assets/fonts/Poppins-Italic.ttf
-  #         style: italic
-  #       - asset: assets/fonts/Poppins-Bold.ttf
-  #         weight: 700
+  assets:
+    - assets/images/
