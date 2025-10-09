@@ -29,7 +29,6 @@ Aplikasi ini adalah implementasi UI untuk sebuah apotek online, menampilkan hala
 | **Keranjang Belanja** | **Profil Pengguna** |
 | _ganti dengan URL screenshot keranjang Anda_ | _ganti dengan URL screenshot profil Anda_ |
 
-> **Tips:** Untuk mendapatkan URL gambar, unggah screenshot Anda ke folder di repositori GitHub Anda (misalnya, buat folder `screenshots`), lalu klik pada gambar dan salin alamat gambarnya.
 
 ## ✨ Fitur Utama
 
