@@ -140,4 +140,4 @@ Kontribusi Anda sangat kami hargai! Jika Anda ingin berkontribusi, silakan *fork
 Proyek ini dilisensikan di bawah Lisensi MIT. Lihat file `LICENSE` untuk detail lebih lanjut.
 
 ---
-_Readme ini dibuat berdasarkan analisis kode sumber proyek._
+THANKS TO MY TEAM Hana Nabila, dan Dandi Permana yang sudah membantu membuat UI Aplikasi Apotek ini.
