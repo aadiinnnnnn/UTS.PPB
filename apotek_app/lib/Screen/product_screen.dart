@@ -11,33 +11,28 @@ class ProductsScreen extends StatelessWidget {
     final List<Product> allProducts = [
       ...popularProducts,
       Product(
-        name: 'Obat Batuk Woods',
-        imageUrl: 'https://via.placeholder.com/150/80DEEA/FFFFFF?Text=Obat',
-        price: 22000,
-      ),
-      Product(
         name: 'Enervon-C',
-        imageUrl: 'https://via.placeholder.com/150/4DD0E1/FFFFFF?Text=Vitamin',
+        imageUrl: 'assets/images/enveronc.webp',
         price: 45000,
       ),
       Product(
         name: 'Hansaplast',
-        imageUrl: 'https://via.placeholder.com/150/26C6DA/FFFFFF?Text=Alkes',
+        imageUrl: 'assets/images/6.webp',
         price: 7500,
       ),
       Product(
         name: 'Madu TJ',
-        imageUrl: 'https://via.placeholder.com/150/00BCD4/FFFFFF?Text=Herbal',
+        imageUrl: 'assets/images/madu.webp',
         price: 28000,
       ),
       Product(
         name: 'Betadine',
-        imageUrl: 'https://via.placeholder.com/150/00ACC1/FFFFFF?Text=Obat',
+        imageUrl: 'assets/images/betadine.webp',
         price: 15000,
       ),
       Product(
         name: 'Imboost Force',
-        imageUrl: 'https://via.placeholder.com/150/0097A7/FFFFFF?Text=Vitamin',
+        imageUrl: 'assets/images/imboost.webp',
         price: 75000,
       ),
     ];

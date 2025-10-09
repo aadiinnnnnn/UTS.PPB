@@ -29,7 +29,7 @@ class HomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Halo, Pengguna!',
+                          'Halo, Dandi, Hana, Adin!',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -37,7 +37,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Jaga kesehatanmu selalu ya',
+                          'Jaga kesehatan kalian selalu yaaa',
                           style: TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                       ],
@@ -78,16 +78,16 @@ class HomeScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     image: const DecorationImage(
                       image: NetworkImage(
-                        'https://via.placeholder.com/600x280/81C784/FFFFFF?Text=Promo+Kesehatan',
+                        'assets/images/Promo.webp',
                       ),
                       fit: BoxFit.cover,
                     ),
                   ),
                   child: const Center(
                     child: Text(
-                      'Diskon Spesial Hari Ini!',
+                      'WELCOME TO HEALTHY LIFE',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: Color.fromARGB(255, 3, 3, 3),
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),

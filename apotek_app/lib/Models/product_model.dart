@@ -35,30 +35,41 @@ final List<Product> popularProducts = [
     imageUrl: 'assets/images/tolakangin.webp',
     price: 18000,
   ),
+  Product(
+    name: 'Obat Batuk Woods',
+    imageUrl: 'assets/images/8.webp',
+    price: 22000,
+  ),
+  Product(
+    name: 'Panadol Biru',
+    imageUrl: 'assets/images/5.webp',
+    price: 12000,
+  ),
+  Product(
+    name: 'Counterpain',
+    imageUrl: 'assets/images/7.webp',
+    price: 35000,
+  ),
 ];
 
 // Data untuk rekomendasi obat
 final List<Product> rekomendasiObat = [
   Product(
       name: 'Obat Batuk Woods', imageUrl: 'assets/images/8.webp', price: 22000),
-  Product(name: 'Panadol', imageUrl: 'assets/images/5.webp', price: 10000),
+  Product(name: 'Panadol Biru', imageUrl: 'assets/images/5.webp', price: 10000),
   Product(name: 'Counterpain', imageUrl: 'assets/images/7.webp', price: 35000),
 ];
 
 // Data untuk vitamin
 final List<Product> vitamin = [
   Product(
-      name: 'Enervon-C',
-      imageUrl: 'https://via.placeholder.com/150/4DD0E1/FFFFFF?Text=Vitamin',
-      price: 45000),
+      name: 'Enervon-C', imageUrl: 'assets/images/enveronc.webp', price: 45000),
   Product(
       name: 'Imboost Force',
-      imageUrl: 'https://via.placeholder.com/150/0097A7/FFFFFF?Text=Vitamin',
+      imageUrl: 'assets/images/imboost.webp',
       price: 75000),
   Product(
-      name: 'Redoxon',
-      imageUrl: 'https://via.placeholder.com/150/4DD0E1/FFFFFF?Text=Vitamin',
-      price: 40000),
+      name: 'Redoxon', imageUrl: 'assets/images/redoxon.webp', price: 40000),
 ];
 
 // Data untuk alat medis
@@ -69,7 +80,7 @@ final List<Product> alatMedis = [
       price: 25000),
   Product(
       name: 'Sarung Tangan Steril',
-      imageUrl: 'https://via.placeholder.com/150/26C6DA/FFFFFF?Text=Alkes',
+      imageUrl: 'assets/images/steril.webp',
       price: 50000),
   Product(name: 'Hansaplast', imageUrl: 'assets/images/6.webp', price: 7500),
 ];
