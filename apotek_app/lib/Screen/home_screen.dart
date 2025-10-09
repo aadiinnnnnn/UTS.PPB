@@ -1,10 +1,12 @@
-// lib/screens/home_screen.dart
-
 import 'package:flutter/material.dart';
 import '../models/product_model.dart';
 import '../widget/category_card.dart';
 import '../widget/product_card.dart';
+import 'rekomendasi_obat_screen.dart';
+import 'vitamin_screen.dart';
+import 'alat_medis_screen.dart';
 
+// ... (sisa kode tidak perlu diubah, sudah benar)
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -104,30 +106,53 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    CategoryCard(
-                      icon: Icons.medical_services_outlined,
-                      title: 'Obat Resep',
-                      color: Colors.blue,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  const RekomendasiObatScreen()),
+                        );
+                      },
+                      child: const CategoryCard(
+                        icon: Icons.medical_services_outlined,
+                        title: 'Rekomendasi Obat',
+                        color: Colors.blue,
+                      ),
                     ),
-                    CategoryCard(
-                      icon: Icons.health_and_safety_outlined,
-                      title: 'Vitamin',
-                      color: Colors.orange,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const VitaminScreen()),
+                        );
+                      },
+                      child: const CategoryCard(
+                        icon: Icons.health_and_safety_outlined,
+                        title: 'Vitamin',
+                        color: Colors.orange,
+                      ),
                     ),
-                    CategoryCard(
-                      icon: Icons.monitor_heart_outlined,
-                      title: 'Alat Medis',
-                      color: Colors.red,
-                    ),
-                    CategoryCard(
-                      icon: Icons.spa_outlined,
-                      title: 'Perawatan',
-                      color: Colors.green,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const AlatMedisScreen()),
+                        );
+                      },
+                      child: const CategoryCard(
+                        icon: Icons.monitor_heart_outlined,
+                        title: 'Alat Medis',
+                        color: Colors.red,
+                      ),
                     ),
                   ],
                 ),
