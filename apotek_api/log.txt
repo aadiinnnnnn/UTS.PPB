@@ -1,0 +1,9 @@
+Array
+(
+    [name] => WANTONG
+    [price] => 3000
+    [description] => 
+    [image_url] => 
+    [category_id] => 1
+    [is_popular] => 0
+)
