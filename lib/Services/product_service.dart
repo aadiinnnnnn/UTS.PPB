@@ -1,18 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../Models/product_model.dart'; // Pastikan nama folder 'Models' sesuai dengan project Anda (Huruf Besar/Kecil)
+import '../Models/product_model.dart';
 
 class ProductService {
-  // ----------------------------------------------------------------------
-  // PENTING: Ganti BASE URL sesuai device yang Anda gunakan!
-  // ----------------------------------------------------------------------
-  // Opsi 1: Jika pakai EMULATOR Android Studio (Default)
-  final String baseUrl = "http://10.0.2.2/apotek_api";
-
-  // Opsi 2: Jika pakai HP FISIK (Colok USB) / Genymotion
-  // Ganti dengan IP Address Laptop Anda (Cek di CMD -> ketik: ipconfig)
-  // final String baseUrl = "http://192.168.1.X/apotek_api";
-  // ----------------------------------------------------------------------
+  final String baseUrl = "http://192.168.100.41/apotek_api";
 
   // 1. GET (READ) - Mengambil semua data obat
   Future<List<Product>> getProducts() async {
@@ -37,7 +28,8 @@ class ProductService {
   }
 
   // 2. POST (CREATE) - Menambah obat baru
-  Future<bool> addProduct(String name, String price, String description) async {
+  Future<bool> addProduct(String name, String price, String description,
+      String imageUrl, String categoryId, bool isPopular) async {
     try {
       final response = await http.post(
         Uri.parse("$baseUrl/add_product.php"),
@@ -45,17 +37,16 @@ class ProductService {
           "name": name,
           "price": price,
           "description": description,
-          // Gambar default dikelola di PHP untuk saat ini
+          "image_url": imageUrl,
+          "category_id": categoryId, // Kirim Kategori
+          "is_popular":
+              isPopular ? '1' : '0', // Kirim 1 jika true, 0 jika false
         },
       );
 
-      if (response.statusCode == 200) {
-        var data = jsonDecode(response.body);
-        return data['success'] ==
-            true; // Mengembalikan true jika PHP bilang sukses
-      } else {
-        return false;
-      }
+      // ... sisa kode sama ...
+      final data = jsonDecode(response.body);
+      return data['success'] == true;
     } catch (e) {
       print("Error addProduct: $e");
       return false;

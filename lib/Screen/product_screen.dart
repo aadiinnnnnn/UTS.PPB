@@ -1,66 +1,63 @@
 import 'package:flutter/material.dart';
-import '../models/product_model.dart';
-import '../widget/product_card.dart';
+import '../Models/product_model.dart';
+import '../Services/product_service.dart';
+import '../Widget/product_card.dart';
 
-class ProductsScreen extends StatelessWidget {
+class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // Menambahkan lebih banyak produk untuk mengisi halaman
-    final List<Product> allProducts = [
-      ...popularProducts,
-      Product(
-        name: 'Enervon-C',
-        imageUrl: 'assets/images/enveronc.webp',
-        price: 45000,
-      ),
-      Product(
-        name: 'Hansaplast',
-        imageUrl: 'assets/images/6.webp',
-        price: 7500,
-      ),
-      Product(
-        name: 'Madu TJ',
-        imageUrl: 'assets/images/madu.webp',
-        price: 28000,
-      ),
-      Product(
-        name: 'Betadine',
-        imageUrl: 'assets/images/betadine.webp',
-        price: 15000,
-      ),
-      Product(
-        name: 'Imboost Force',
-        imageUrl: 'assets/images/imboost.webp',
-        price: 75000,
-      ),
-    ];
+  State<ProductsScreen> createState() => _ProductsScreenState();
+}
 
+class _ProductsScreenState extends State<ProductsScreen> {
+  final ProductService _productService = ProductService();
+  late Future<List<Product>> _allProductsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _allProductsFuture = _productService.getProducts();
+  }
+
+  Future<void> _refreshData() async {
+    setState(() {
+      _allProductsFuture = _productService.getProducts();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Produk & Kategori'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              // Fungsi pencarian bisa ditambahkan di sini
-            },
-          ),
-        ],
-      ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16.0),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, // 2 produk per baris
-          crossAxisSpacing: 16.0,
-          mainAxisSpacing: 16.0,
-          childAspectRatio: 0.75, // Menyesuaikan rasio kartu produk
+      appBar: AppBar(title: const Text('Semua Produk')),
+      body: RefreshIndicator(
+        onRefresh: _refreshData,
+        child: FutureBuilder<List<Product>>(
+          future: _allProductsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(child: Text("Error: ${snapshot.error}"));
+            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              return const Center(child: Text("Belum ada produk."));
+            }
+
+            return GridView.builder(
+              padding: const EdgeInsets.all(16.0),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 16.0,
+                mainAxisSpacing: 16.0,
+                childAspectRatio: 0.75,
+              ),
+              itemCount: snapshot.data!.length,
+              itemBuilder: (context, index) {
+                return ProductCard(product: snapshot.data![index]);
+              },
+            );
+          },
         ),
-        itemCount: allProducts.length,
-        itemBuilder: (context, index) {
-          return ProductCard(product: allProducts[index]);
-        },
       ),
     );
   }

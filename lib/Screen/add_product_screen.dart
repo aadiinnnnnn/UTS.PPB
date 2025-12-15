@@ -9,87 +9,127 @@ class AddProductScreen extends StatefulWidget {
 }
 
 class _AddProductScreenState extends State<AddProductScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _descController = TextEditingController();
+  final _imageController = TextEditingController();
 
-  // Controller untuk mengambil teks inputan user
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _priceController = TextEditingController();
-  final TextEditingController _descController = TextEditingController();
+  // Variabel untuk menyimpan pilihan user
+  String _selectedCategory = '1'; // Default: Obat (1)
+  bool _isPopular = false; // Default: Tidak Populer
 
   bool _isLoading = false;
 
   void _submitData() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      ProductService service = ProductService();
-      bool isSuccess = await service.addProduct(
-        _nameController.text,
-        _priceController.text,
-        _descController.text,
+    if (_nameController.text.isEmpty || _priceController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nama dan Harga wajib diisi!')),
       );
+      return;
+    }
 
-      setState(() {
-        _isLoading = false;
-      });
+    setState(() => _isLoading = true);
 
-      if (isSuccess) {
-        // Jika berhasil, kembali ke halaman Home dan kasih pesan sukses
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Produk Berhasil Ditambahkan!')),
-        );
-        Navigator.pop(context, true); // true artinya data berubah
-      } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal menambah produk')),
-        );
-      }
+    ProductService service = ProductService();
+    bool success = await service.addProduct(
+      _nameController.text,
+      _priceController.text,
+      _descController.text,
+      _imageController.text,
+      _selectedCategory, // Kirim kategori yang dipilih
+      _isPopular, // Kirim status populer
+    );
+
+    setState(() => _isLoading = false);
+
+    if (success) {
+      if (!mounted) return;
+      Navigator.pop(context, true); // Kembali ke Home & Refresh
+    } else {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal menambah produk')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Tambah Obat Baru")),
-      body: Padding(
+      appBar: AppBar(title: const Text('Tambah Produk Baru')),
+      body: SingleChildScrollView(
+        // Agar bisa discroll jika keyboard muncul
         padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: "Nama Obat"),
-                validator: (value) => value!.isEmpty ? "Harus diisi" : null,
+        child: Column(
+          children: [
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(labelText: 'Nama Produk'),
+            ),
+            TextField(
+              controller: _priceController,
+              decoration: const InputDecoration(labelText: 'Harga (Rp)'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: _descController,
+              decoration: const InputDecoration(labelText: 'Deskripsi'),
+            ),
+            TextField(
+              controller: _imageController,
+              decoration: const InputDecoration(
+                  labelText: 'Path Gambar (cth: assets/images/3.webp)'),
+            ),
+
+            const SizedBox(height: 20),
+
+            // --- INPUT PILIHAN KATEGORI ---
+            DropdownButtonFormField<String>(
+              value: _selectedCategory,
+              decoration: const InputDecoration(
+                labelText: 'Kategori',
+                border: OutlineInputBorder(),
               ),
-              TextFormField(
-                controller: _priceController,
-                decoration: const InputDecoration(labelText: "Harga (Rp)"),
-                keyboardType: TextInputType.number,
-                validator: (value) => value!.isEmpty ? "Harus diisi" : null,
-              ),
-              TextFormField(
-                controller: _descController,
-                decoration: const InputDecoration(labelText: "Deskripsi"),
-                maxLines: 3,
-                validator: (value) => value!.isEmpty ? "Harus diisi" : null,
-              ),
-              const SizedBox(height: 20),
-              _isLoading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: _submitData,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
-                      child: const Text("SIMPAN PRODUK"),
+              items: const [
+                DropdownMenuItem(value: '1', child: Text('Obat-obatan')),
+                DropdownMenuItem(value: '2', child: Text('Vitamin & Suplemen')),
+                DropdownMenuItem(value: '3', child: Text('Alat Medis')),
+              ],
+              onChanged: (value) {
+                setState(() {
+                  _selectedCategory = value!;
+                });
+              },
+            ),
+
+            const SizedBox(height: 10),
+
+            // --- INPUT POPULER (SWITCH) ---
+            SwitchListTile(
+              title: const Text("Tampilkan di 'Paling Populer'?"),
+              value: _isPopular,
+              activeColor: Colors.teal,
+              onChanged: (val) {
+                setState(() {
+                  _isPopular = val;
+                });
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            _isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: _submitData,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                      backgroundColor: Colors.teal,
                     ),
-            ],
-          ),
+                    child: const Text("SIMPAN PRODUK",
+                        style: TextStyle(color: Colors.white)),
+                  ),
+          ],
         ),
       ),
     );

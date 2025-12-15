@@ -1,11 +1,11 @@
 class Product {
-  // Sesuaikan nama variabel dengan kolom di Database MySQL (apotek.sql)
-  final String
-      id; // product_id di database biasanya int, tapi JSON sering dibaca string
+  final String id;
   final String name;
   final String imageUrl;
   final double price;
   final String description;
+  final String categoryId; // 1=Obat, 2=Vitamin, 3=Alat Medis
+  final bool isPopular; // true/false
 
   Product({
     required this.id,
@@ -13,18 +13,20 @@ class Product {
     required this.imageUrl,
     required this.price,
     required this.description,
+    required this.categoryId,
+    required this.isPopular,
   });
 
-  // Factory untuk convert dari JSON (PHP) ke Dart Object
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
-      id: json['product_id'].toString(),
-      name: json['name'],
-      // Pastikan kolom image_url di database berisi 'assets/images/...'
+      id: json['product_id']?.toString() ?? '0',
+      name: json['name'] ?? '',
       imageUrl: json['image_url'] ?? '',
-      // Parsing aman untuk angka (decimal/int ke double)
-      price: double.parse(json['price'].toString()),
-      description: json['description'] ?? 'Tidak ada deskripsi',
+      price: double.tryParse(json['price'].toString()) ?? 0.0,
+      description: json['description'] ?? '-',
+      categoryId: json['category_id']?.toString() ?? '1',
+      // Anggap populer jika is_popular bernilai 1
+      isPopular: (json['is_popular'].toString() == '1'),
     );
   }
 }

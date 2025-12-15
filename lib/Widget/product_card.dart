@@ -1,30 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../Models/product_model.dart';
-import '../Screen/edit_product_screen.dart'; // Import layar Edit
+import '../Screen/edit_product_screen.dart';
 import '../Services/product_service.dart';
-import '../Screen/home_screen.dart'; // Import Home untuk akses refresh (opsional, tapi lebih baik pakai callback)
+import '../Services/cart_service.dart'; // Tambahkan import ini
 
 class ProductCard extends StatelessWidget {
   final Product product;
 
-  // Tambahkan callback ini agar Home Screen tau kalau ada data dihapus/diedit
-  // (Anda mungkin perlu update HomeScreen sedikit nanti jika ingin auto-refresh sempurna)
   const ProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
+    // Format Mata Uang Rupiah
     final formatCurrency =
         NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
     return Card(
-      // Menggunakan Card agar lebih rapi
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // --- GAMBAR PRODUK ---
+          // --- 1. GAMBAR PRODUK ---
           Expanded(
             child: ClipRRect(
               borderRadius:
@@ -33,13 +31,14 @@ class ProductCard extends StatelessWidget {
                 product.imageUrl,
                 width: double.infinity,
                 fit: BoxFit.cover,
-                errorBuilder: (ctx, err, stack) =>
-                    const Center(child: Icon(Icons.broken_image)),
+                errorBuilder: (ctx, err, stack) => const Center(
+                  child: Icon(Icons.broken_image, size: 50, color: Colors.grey),
+                ),
               ),
             ),
           ),
 
-          // --- TEXT INFO ---
+          // --- 2. INFORMASI PRODUK ---
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
@@ -52,6 +51,7 @@ class ProductCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(height: 4),
                 Text(
                   formatCurrency.format(product.price),
                   style: TextStyle(
@@ -61,47 +61,84 @@ class ProductCard extends StatelessWidget {
             ),
           ),
 
-          // --- TOMBOL EDIT & HAPUS ---
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              // Tombol Edit
-              IconButton(
-                icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
-                onPressed: () async {
-                  // Pindah ke layar Edit
-                  bool? result = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            EditProductScreen(product: product)),
-                  );
-                  // Jika berhasil edit, refresh halaman (perlu trigger ke parent)
-                  if (result == true) {
-                    // Cara cepat refresh: suruh user tarik layar (pull to refresh)
-                    // Atau gunakan state management (Next Level)
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(
-                              'Tarik layar ke bawah untuk melihat perubahan')),
-                    );
-                  }
-                },
-              ),
-              // Tombol Hapus
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                onPressed: () {
-                  _showDeleteDialog(context);
-                },
-              ),
-            ],
+          // --- 3. TOMBOL AKSI (Cart, Edit, Delete) ---
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // A. Tombol Tambah ke Keranjang (Hijau)
+                IconButton(
+                  icon: const Icon(Icons.shopping_cart_checkout,
+                      color: Colors.green),
+                  tooltip: "Beli",
+                  onPressed: () async {
+                    // Panggil Service Keranjang
+                    CartService cartService = CartService();
+                    bool success = await cartService.addToCart(product.id);
+
+                    if (!context.mounted) return;
+
+                    if (success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                            content: Text('${product.name} masuk keranjang!')),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('Gagal (Pastikan sudah Login)')),
+                      );
+                    }
+                  },
+                ),
+
+                // Bagian Admin (Edit & Hapus)
+                Row(
+                  children: [
+                    // B. Tombol Edit (Biru)
+                    IconButton(
+                      icon:
+                          const Icon(Icons.edit, color: Colors.blue, size: 20),
+                      tooltip: "Edit",
+                      onPressed: () async {
+                        bool? result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  EditProductScreen(product: product)),
+                        );
+
+                        if (result == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text(
+                                    'Data berhasil diubah, tarik layar untuk refresh')),
+                          );
+                        }
+                      },
+                    ),
+
+                    // C. Tombol Hapus (Merah)
+                    IconButton(
+                      icon:
+                          const Icon(Icons.delete, color: Colors.red, size: 20),
+                      tooltip: "Hapus",
+                      onPressed: () {
+                        _showDeleteDialog(context);
+                      },
+                    ),
+                  ],
+                )
+              ],
+            ),
           )
         ],
       ),
     );
   }
 
+  // Dialog Konfirmasi Hapus
   void _showDeleteDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -114,19 +151,16 @@ class ProductCard extends StatelessWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () async {
-              Navigator.pop(ctx); // Tutup dialog dulu
+              Navigator.pop(ctx); // Tutup dialog
 
               ProductService service = ProductService();
               bool success = await service.deleteProduct(product.id);
 
               if (success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Berhasil dihapus")));
-                // Beri tahu user untuk refresh
-                ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                       content:
-                          Text('Tarik layar ke bawah untuk merefresh data')),
+                          Text("Berhasil dihapus. Tarik layar untuk refresh.")),
                 );
               }
             },

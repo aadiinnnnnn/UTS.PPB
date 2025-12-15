@@ -1,98 +1,72 @@
 import 'package:flutter/material.dart';
+import '../Services/auth_service.dart';
+import 'login_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  String userName = "Loading...";
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  void _loadProfile() async {
+    AuthService auth = AuthService();
+    String name = await auth.getUserName();
+    setState(() {
+      userName = name;
+    });
+  }
+
+  void _logout() async {
+    AuthService auth = AuthService();
+    await auth.logout();
+
+    if (!mounted) return;
+    // Kembali ke Login dan hapus semua history halaman sebelumnya
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profil Saya'),
-      ),
-      body: SingleChildScrollView(
+      body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 30),
-            // Bagian Header Profil
             const CircleAvatar(
               radius: 50,
-              backgroundImage: NetworkImage(
-                  'https://via.placeholder.com/150/B2DFDB/FFFFFF?Text=User'),
+              backgroundImage:
+                  AssetImage('assets/images/Promo.webp'), // Gambar Dummy
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Apotek Pengguna',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+            const SizedBox(height: 16),
+            Text(
+              "Halo, $userName",
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
-            const Text(
-              'pengguna@email.com',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Menu Profil
-            _buildProfileMenu(
-              context,
-              icon: Icons.person_outline,
-              text: 'Edit Profil',
-              onTap: () {},
-            ),
-            _buildProfileMenu(
-              context,
-              icon: Icons.location_on_outlined,
-              text: 'Alamat Pengiriman',
-              onTap: () {},
-            ),
-            _buildProfileMenu(
-              context,
-              icon: Icons.settings_outlined,
-              text: 'Pengaturan',
-              onTap: () {},
-            ),
-            _buildProfileMenu(
-              context,
-              icon: Icons.help_outline,
-              text: 'Pusat Bantuan',
-              onTap: () {},
-            ),
-            const Divider(indent: 20, endIndent: 20),
-            _buildProfileMenu(
-              context,
-              icon: Icons.logout,
-              text: 'Keluar',
-              textColor: Colors.red,
-              onTap: () {
-                // Fungsi untuk logout
-              },
-            ),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: _logout,
+              icon: const Icon(Icons.logout, color: Colors.white),
+              label:
+                  const Text("LOGOUT", style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            )
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildProfileMenu(BuildContext context,
-      {required IconData icon,
-      required String text,
-      required VoidCallback onTap,
-      Color? textColor}) {
-    return ListTile(
-      leading: Icon(icon, color: Theme.of(context).primaryColor),
-      title: Text(
-        text,
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          color: textColor,
-        ),
-      ),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: onTap,
     );
   }
 }
